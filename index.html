@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServiceNow Release Quiz Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:'Outfit',sans-serif;background:#161a2a;color:#e8f4f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:0;}
+    .quiz-card{background:rgba(22,26,42,0.95);border-radius:12px;padding:32px 20px;box-shadow:0 2px 12px rgba(98,216,78,0.12);max-width:420px;width:100%;margin:24px 0;}
+    h1{color:#62d84e;font-size:2rem;margin-bottom:18px;text-align:center;}
+    .question{font-size:1.1rem;margin-bottom:16px;color:#e8f4f8;}
+    .choices{display:flex;flex-direction:column;gap:12px;margin-bottom:18px;}
+    .choice-btn{background:#23263a;color:#e8f4f8;border:1px solid #62d84e;border-radius:8px;padding:12px;font-size:1rem;cursor:pointer;transition:background .2s;}
+    .choice-btn:hover{background:#62d84e;color:#161a2a;}
+    .feedback{font-size:1rem;margin-bottom:16px;color:#00c7b1;min-height:24px;}
+    .score{font-size:1.2rem;color:#62d84e;margin-bottom:16px;text-align:center;}
+    .restart-btn{background:linear-gradient(135deg,#62d84e,#00c7b1);color:#161a2a;font-weight:700;border:none;border-radius:10px;padding:12px 24px;font-size:1rem;cursor:pointer;transition:transform .2s;}
+    .restart-btn:hover{transform:translateY(-2px);}
+    @media(max-width:600px){.quiz-card{padding:18px 6px;max-width:98vw;}h1{font-size:1.3rem;}}
+  </style>
+</head>
+<body>
+  <div class="quiz-card" id="quiz">
+    <h1>ServiceNow Release Quiz</h1>
+    <div class="question" id="question"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="score" id="score"></div>
+    <button class="restart-btn" id="restart" style="display:none;">Play Again</button>
+  </div>
+  <script>
+    const quiz=[
+      {q:"What is the codename for the ServiceNow release in 2020?",a:["Paris","Orlando","Quebec","Rome"],c:0},
+      {q:"Which release introduced Flow Designer?",a:["London","Madrid","New York","Orlando"],c:1},
+      {q:"What year was the 'Tokyo' release launched?",a:["2021","2022","2023","2020"],c:1},
+      {q:"Which feature was added in the 'Rome' release?",a:["App Engine Studio","Predictive Intelligence","Mobile Agent","Performance Analytics"],c:0},
+      {q:"What is the codename for the ServiceNow release in 2023?",a:["San Diego","Tokyo","Utah","Vancouver"],c:2}
+    ];
+    let idx=0,score=0,answered=false;
+    const qDiv=document.getElementById('question'),cDiv=document.getElementById('choices'),fDiv=document.getElementById('feedback'),sDiv=document.getElementById('score'),rBtn=document.getElementById('restart');
+    function showQ(){
+      qDiv.textContent=quiz[idx].q;
+      cDiv.innerHTML='';
+      fDiv.textContent='';
+      sDiv.textContent='';
+      answered=false;
+      quiz[idx].a.forEach((t,i)=>{
+        const b=document.createElement('button');
+        b.className='choice-btn';
+        b.textContent=t;
+        b.onclick=()=>answer(i);
+        cDiv.appendChild(b);
+      });
+    }
+    function answer(i){
+      if(answered)return;
+      answered=true;
+      const correct=quiz[idx].c;
+      if(i===correct){
+        fDiv.textContent='Correct!';
+        score++;
+      }else{
+        fDiv.textContent='Wrong. Correct answer: '+quiz[idx].a[correct];
+      }
+      setTimeout(()=>{
+        idx++;
+        if(idx<quiz.length){showQ();}else{showScore();}
+      },1200);
+    }
+    function showScore(){
+      qDiv.textContent='Quiz Complete!';
+      cDiv.innerHTML='';
+      fDiv.textContent='';
+      sDiv.textContent='Your score: '+score+' / '+quiz.length;
+      rBtn.style.display='inline-block';
+    }
+    rBtn.onclick=()=>{
+      idx=0;score=0;rBtn.style.display='none';showQ();
+    };
+    showQ();
+  </script>
+</body>
+</html>
